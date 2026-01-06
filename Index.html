@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Family Trip Count</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f2f2;
+      padding: 15px;
+    }
+    h2 {
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      font-size: 16px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+    }
+    table {
+      width: 100%;
+      background: white;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🧳 Family Trip Head Count</h2>
+
+<input type="text" id="family" placeholder="Family Name">
+<input type="number" id="members" placeholder="Number of Members">
+
+<button onclick="submitData()">Submit</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Family</th>
+      <th>Members</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<div class="total">
+  Total Members: <span id="total">0</span>
+</div>
+
+<script>
+  const API_URL = "PASTE_YOUR_SCRIPT_URL_HERE";
+
+  function submitData() {
+    const family = document.getElementById("family").value.trim();
+    const members = document.getElementById("members").value;
+
+    if (!family || members <= 0) {
+      alert("Enter valid details");
+      return;
+    }
+
+    fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        family: family,
+        members: members
+      })
+    })
+    .then(() => {
+      document.getElementById("family").value = "";
+      document.getElementById("members").value = "";
+      loadData();
+    });
+  }
+
+  function loadData() {
+    fetch(API_URL)
+      .then(res => res.json())
+      .then(result => {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+
+        result.data.forEach(row => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${row.family}</td><td>${row.members}</td>`;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("total").innerText = result.total;
+      });
+  }
+
+  loadData();
+  setInterval(loadData, 5000); // auto refresh every 5 sec
+</script>
+
+</body>
+</html>
